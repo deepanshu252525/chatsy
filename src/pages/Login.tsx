@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../lib/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { MessageCircle, Loader2 } from 'lucide-react';
@@ -32,22 +33,11 @@ export default function Login() {
         setLoading(false);
     };
 
+    const { signInDemo } = useAuth();
+
     const handleDemoLogin = () => {
-        setLoading(true);
         setError(null);
-        
-        // Store demo session in localStorage
-        localStorage.setItem('demo_session', JSON.stringify({
-            user: {
-                id: 'demo-user-123',
-                email: 'demo@chatsy.com',
-                user_metadata: {
-                    username: 'demouser'
-                }
-            },
-            access_token: 'demo-token'
-        }));
-        
+        signInDemo();
         navigate('/');
     };
 

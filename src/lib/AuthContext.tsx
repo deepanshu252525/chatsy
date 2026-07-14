@@ -7,6 +7,7 @@ interface AuthContextType {
     user: User | null;
     loading: boolean;
     signOut: () => Promise<void>;
+    signInDemo: () => void;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -14,6 +15,7 @@ const AuthContext = createContext<AuthContextType>({
     user: null,
     loading: true,
     signOut: async () => { },
+    signInDemo: () => { },
 });
 
 export const useAuth = () => useContext(AuthContext);
@@ -62,11 +64,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const signOut = async () => {
         localStorage.removeItem('demo_session');
+        setSession(null);
+        setUser(null);
         await supabase.auth.signOut();
     };
 
+    const signInDemo = () => {
+        const demoData = {
+            user: {
+                id: 'demo-user-123',
+                email: 'demo@chatsy.com',
+                user_metadata: {
+                    username: 'demouser',
+                },
+            },
+            access_token: 'demo-token',
+        };
+        localStorage.setItem('demo_session', JSON.stringify(demoData));
+        setSession(demoData as Session);
+        setUser(demoData.user as User);
+    };
+
     return (
-        <AuthContext.Provider value={{ session, user, loading, signOut }}>
+        <AuthContext.Provider value={{ session, user, loading, signOut, signInDemo }}>
             {children}
         </AuthContext.Provider>
     );
